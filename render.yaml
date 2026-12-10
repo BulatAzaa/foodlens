@@ -12,7 +12,7 @@ services:
     plan: free
     region: frankfurt
     branch: main
-    buildCommand: "./build.sh"
+    buildCommand: "bash build.sh"
     # Миграции применяются при старте (идемпотентно) — работает и на free-плане.
     startCommand: "python manage.py migrate --noinput && gunicorn foodlens.wsgi:application"
     healthCheckPath: "/"
