@@ -1,0 +1,33 @@
+databases:
+  - name: foodlens-db
+    databaseName: foodlens
+    user: foodlens
+    plan: free
+    region: frankfurt
+
+services:
+  - type: web
+    name: foodlens
+    runtime: python
+    plan: free
+    region: frankfurt
+    branch: main
+    buildCommand: "./build.sh"
+    # Миграции применяются при старте (идемпотентно) — работает и на free-плане.
+    startCommand: "python manage.py migrate --noinput && gunicorn foodlens.wsgi:application"
+    healthCheckPath: "/"
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.7"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "True"
+      - key: OFF_CONTACT_EMAIL
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: foodlens-db
+          property: connectionString

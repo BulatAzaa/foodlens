@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Сравнение продуктов — FoodLens{% endblock %}
+{% block topbar_title %}Сравнение продуктов{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Сравнение продуктов</h1>
+    <p class="page-sub">Добавьте от двух до трёх продуктов по штрихкоду и сравните ключевые показатели.</p>
+</div>
+
+<div class="card">
+    <form id="compareAddForm" class="compare-add" autocomplete="off">
+        <div class="input-group">
+            <i data-lucide="hash" class="input-icon"></i>
+            <input type="text" id="compareBarcode" inputmode="numeric" pattern="[0-9]*"
+                   placeholder="Введите штрихкод продукта" maxlength="20">
+            <button type="submit" class="btn btn-primary"><i data-lucide="plus"></i> Добавить</button>
+        </div>
+    </form>
+    <div class="form-hint" id="compareHint"></div>
+
+    <div class="compare-chips" id="compareChips"></div>
+    {% if user.is_authenticated %}
+    <div class="compare-sources">
+        <span class="muted-note">Добавить из истории или избранного:</span>
+        <div class="source-buttons">
+            <button class="btn btn-ghost btn-sm" id="loadHistory"><i data-lucide="history"></i> Из истории</button>
+            <button class="btn btn-ghost btn-sm" id="loadFavorites"><i data-lucide="heart"></i> Из избранного</button>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div id="compareResult" hidden>
+    <section class="card">
+        <div class="card-head"><h2><i data-lucide="table"></i> Сравнительная таблица</h2></div>
+        <div class="table-scroll">
+            <table class="compare-table" id="compareTable"></table>
+        </div>
+        <p class="muted-note" id="mixedUnitsNote" hidden>
+            Внимание: продукты имеют разные единицы измерения (100 г и 100 мл).
+            Прямое сопоставление значений ограничено.
+        </p>
+    </section>
+
+    <section class="grid-2">
+        <div class="card">
+            <div class="card-head"><h2><i data-lucide="bar-chart-3"></i> Сравнение показателей</h2></div>
+            <div class="chart-wrap"><canvas id="compareChart" height="260"></canvas></div>
+            <div class="criterion-tabs" id="compareMetricTabs"></div>
+        </div>
+        <div class="card">
+            <div class="card-head"><h2><i data-lucide="message-square-text"></i> Выводы</h2></div>
+            <ul class="conclusions" id="compareConclusions"></ul>
+        </div>
+    </section>
+</div>
+
+<div class="card empty-state" id="compareEmpty">
+    <div class="empty-icon"><i data-lucide="git-compare"></i></div>
+    <h2>Добавьте продукты для сравнения</h2>
+    <p>Введите штрихкоды двух или трёх продуктов, чтобы увидеть сравнительную таблицу и диаграммы.</p>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/comparison.js' %}"></script>
+{% endblock %}

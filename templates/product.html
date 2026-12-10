@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Карточка продукта — FoodLens{% endblock %}
+{% block topbar_title %}Карточка продукта{% endblock %}
+
+{% block content %}
+<div id="productRoot" data-barcode="{{ barcode }}">
+    <!-- Состояние загрузки (skeleton) -->
+    <div class="product-skeleton" id="productSkeleton">
+        <div class="skeleton-block skeleton-image"></div>
+        <div class="skeleton-block skeleton-title"></div>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+    </div>
+
+    <!-- Состояние ошибки -->
+    <div class="card empty-state" id="productError" hidden>
+        <div class="empty-icon"><i data-lucide="search-x"></i></div>
+        <h2 id="productErrorTitle">Продукт не найден</h2>
+        <p id="productErrorMessage">Не удалось получить данные о продукте.</p>
+        <div class="empty-actions">
+            <a href="{% url 'products:scanner' %}" class="btn btn-primary"><i data-lucide="scan-barcode"></i> Сканировать другой продукт</a>
+        </div>
+    </div>
+
+    <!-- Основное содержимое -->
+    <div id="productContent" hidden>
+        <div class="product-layout">
+            <div class="product-media">
+                <div class="product-image-wrap">
+                    <img id="productImage" alt="Фотография продукта" hidden>
+                    <div class="image-placeholder" id="productImagePlaceholder">
+                        <i data-lucide="package"></i>
+                    </div>
+                </div>
+                <div class="product-actions">
+                    <button class="btn btn-primary" id="btnFavorite"><i data-lucide="heart"></i> <span>В избранное</span></button>
+                    <button class="btn btn-outline" id="btnDiary"><i data-lucide="notebook-pen"></i> В дневник</button>
+                    <button class="btn btn-outline" id="btnCompare"><i data-lucide="git-compare"></i> Сравнить</button>
+                    <button class="btn btn-outline" id="btnAlternatives"><i data-lucide="lightbulb"></i> Найти альтернативы</button>
+                    <a href="{% url 'products:scanner' %}" class="btn btn-ghost"><i data-lucide="scan-barcode"></i> Другой продукт</a>
+                </div>
+            </div>
+
+            <div class="product-info">
+                <div class="product-head">
+                    <h1 id="productName">Продукт</h1>
+                    <p class="product-brand" id="productBrand"></p>
+                    <div class="product-meta">
+                        <span class="meta-item"><i data-lucide="hash"></i> <span id="productBarcode"></span></span>
+                        <span class="meta-item" id="productQuantityWrap"><i data-lucide="scale"></i> <span id="productQuantity"></span></span>
+                    </div>
+                </div>
+
+                <div class="score-badges">
+                    <div class="score-block" id="nutriscoreBlock">
+                        <span class="score-label">Nutri-Score</span>
+                        <div class="nutriscore-scale" id="nutriscoreScale"></div>
+                    </div>
+                    <div class="score-block">
+                        <span class="score-label">Степень переработки (NOVA)</span>
+                        <div class="nova-scale" id="novaScale"></div>
+                    </div>
+                </div>
+
+                <p class="muted-note" id="basisNote"></p>
+            </div>
+        </div>
+
+        <!-- Персональный анализ -->
+        <section class="card" id="analysisSection" hidden>
+            <div class="card-head"><h2><i data-lucide="shield-alert"></i> Персональный анализ</h2></div>
+            <div class="analysis-list" id="analysisList"></div>
+            <p class="muted-note">
+                Автоматический анализ носит справочный характер, не является медицинским заключением
+                и не заменяет проверку состава и упаковки продукта.
+            </p>
+        </section>
+
+        <!-- Пищевая ценность -->
+        <section class="grid-2">
+            <div class="card">
+                <div class="card-head"><h2><i data-lucide="bar-chart-3"></i> Пищевая ценность</h2></div>
+                <table class="nutrient-table" id="nutrientTable"></table>
+                <div class="sugar-teaspoons" id="sugarTeaspoons" hidden>
+                    <i data-lucide="cookie"></i>
+                    <span id="sugarTeaspoonsText"></span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2><i data-lucide="pie-chart"></i> Распределение БЖУ</h2></div>
+                <div class="chart-wrap">
+                    <canvas id="macroChart" height="240"></canvas>
+                </div>
+                <p class="muted-note">Доля белков, жиров и углеводов по массе на 100 г/мл.</p>
+            </div>
+        </section>
+
+        <!-- Состав и добавки -->
+        <section class="grid-2">
+            <div class="card">
+                <div class="card-head"><h2><i data-lucide="scroll-text"></i> Состав</h2></div>
+                <p class="ingredients" id="productIngredients">Нет данных</p>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2><i data-lucide="flask-conical"></i> Пищевые добавки</h2></div>
+                <div id="additivesList"></div>
+            </div>
+        </section>
+
+        <!-- Аллергены и отметки -->
+        <section class="grid-2">
+            <div class="card">
+                <div class="card-head"><h2><i data-lucide="alert-triangle"></i> Аллергены и следы</h2></div>
+                <div id="allergensBlock"></div>
+            </div>
+            <div class="card">
+                <div class="card-head"><h2><i data-lucide="badge-check"></i> Отметки и сертификаты</h2></div>
+                <div id="labelsBlock"></div>
+            </div>
+        </section>
+
+        <!-- Альтернативы -->
+        <section class="card" id="alternativesSection" hidden>
+            <div class="card-head">
+                <h2><i data-lucide="lightbulb"></i> Альтернативы</h2>
+                <div class="criterion-tabs" id="criterionTabs">
+                    <button class="chip active" data-criterion="sugar">Меньше сахара</button>
+                    <button class="chip" data-criterion="salt">Меньше соли</button>
+                    <button class="chip" data-criterion="calories">Меньше калорий</button>
+                    <button class="chip" data-criterion="protein">Больше белка</button>
+                    <button class="chip" data-criterion="nutriscore">Лучший Nutri-Score</button>
+                </div>
+            </div>
+            <div id="alternativesList" class="alternatives-grid"></div>
+            <p class="muted-note">
+                Подбор выполняется по категории продукта в базе Open Food Facts.
+                Наличие найденных альтернатив в магазинах не гарантируется.
+            </p>
+        </section>
+    </div>
+</div>
+
+<!-- Модальное окно добавления в дневник -->
+<div class="modal-overlay" id="diaryModal" hidden>
+    <div class="modal">
+        <div class="modal-head">
+            <h2><i data-lucide="notebook-pen"></i> Добавить в дневник</h2>
+            <button class="modal-close" data-close>&times;</button>
+        </div>
+        <form id="diaryForm">
+            <div class="field">
+                <label for="diaryAmount">Количество съеденного продукта</label>
+                <input type="number" id="diaryAmount" class="form-input" step="0.1" min="0.1" value="100" required>
+            </div>
+            <div class="field">
+                <label for="diaryUnit">Единица измерения</label>
+                <select id="diaryUnit" class="form-input">
+                    <option value="g">граммы (г)</option>
+                    <option value="ml">миллилитры (мл)</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="diaryDate">Дата и время приёма пищи</label>
+                <input type="datetime-local" id="diaryDate" class="form-input" required>
+            </div>
+            <div class="field">
+                <label for="diaryMeal">Тип приёма пищи</label>
+                <select id="diaryMeal" class="form-input">
+                    <option value="breakfast">Завтрак</option>
+                    <option value="lunch">Обед</option>
+                    <option value="dinner">Ужин</option>
+                    <option value="snack">Перекус</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-ghost" data-close>Отмена</button>
+                <button type="submit" class="btn btn-primary" id="diarySubmit">Добавить</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/product.js' %}"></script>
+{% endblock %}

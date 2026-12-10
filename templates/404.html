@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена — FoodLens{% endblock %}
+{% block content %}
+<div class="card empty-state error-page">
+    <div class="empty-icon"><i data-lucide="compass"></i></div>
+    <h1>404 — Страница не найдена</h1>
+    <p>Возможно, страница была удалена или введён неверный адрес.</p>
+    <a href="{% url 'core:index' %}" class="btn btn-primary"><i data-lucide="home"></i> На главную</a>
+</div>
+{% endblock %}

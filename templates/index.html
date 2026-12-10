@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}FoodLens — Узнай, что ты ешь{% endblock %}
+{% block topbar_title %}Главная{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-text">
+        <span class="hero-badge"><i data-lucide="sparkles"></i> Интеллектуальный анализ продуктов</span>
+        <h1>Узнай, что ты ешь</h1>
+        <p class="hero-sub">
+            Сканируйте штрихкод продукта камерой или введите его вручную.
+            FoodLens получает реальные данные из открытой базы Open Food Facts,
+            анализирует состав и пищевую ценность и формирует персональные предупреждения.
+        </p>
+
+        <div class="hero-actions">
+            <a href="{% url 'products:scanner' %}" class="btn btn-primary btn-lg">
+                <i data-lucide="scan-barcode"></i> Сканировать продукт
+            </a>
+            <label class="btn btn-outline btn-lg" for="heroPhotoInput">
+                <i data-lucide="image-up"></i> Загрузить фото штрихкода
+                <input type="file" id="heroPhotoInput" accept="image/*" hidden>
+            </label>
+        </div>
+
+        <form class="manual-search" id="manualSearchForm" autocomplete="off">
+            <div class="input-group">
+                <i data-lucide="search" class="input-icon"></i>
+                <input type="text" id="manualBarcode" inputmode="numeric" pattern="[0-9]*"
+                       placeholder="Введите штрихкод, например 3017620422003" maxlength="20"
+                       aria-label="Штрихкод продукта">
+                <button type="submit" class="btn btn-primary">
+                    <i data-lucide="search"></i> Найти продукт
+                </button>
+            </div>
+            <div class="form-hint" id="manualHint"></div>
+        </form>
+    </div>
+
+    <div class="hero-visual" aria-hidden="true">
+        <div class="scan-card">
+            <div class="scan-frame">
+                <div class="scan-line"></div>
+                <i data-lucide="scan-line" class="scan-frame-icon"></i>
+            </div>
+            <div class="scan-caption">Наведите камеру на штрихкод</div>
+        </div>
+    </div>
+</section>
+
+{% if user.is_authenticated %}
+<section class="grid-2">
+    <div class="card">
+        <div class="card-head">
+            <h2><i data-lucide="activity"></i> Статистика за сегодня</h2>
+        </div>
+        <div class="stat-row">
+            <div class="stat">
+                <div class="stat-value">{{ today_calories }} <small>ккал</small></div>
+                <div class="stat-label">Съедено калорий</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">{{ today_entries }}</div>
+                <div class="stat-label">Записей в дневнике</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value">{{ today_scans }}</div>
+                <div class="stat-label">Сканирований</div>
+            </div>
+        </div>
+        {% if prefs.daily_calorie_goal %}
+        <div class="goal-progress">
+            <div class="progress">
+                <div class="progress-bar" style="width: {% widthratio today_calories prefs.daily_calorie_goal 100 %}%"></div>
+            </div>
+            <div class="progress-caption">
+                Цель: {{ prefs.daily_calorie_goal|floatformat:0 }} ккал
+            </div>
+        </div>
+        {% endif %}
+        <a href="{% url 'diary:diary' %}" class="btn btn-ghost btn-sm">Открыть дневник <i data-lucide="arrow-right"></i></a>
+    </div>
+
+    <div class="card">
+        <div class="card-head">
+            <h2><i data-lucide="history"></i> Последние сканирования</h2>
+            <a href="{% url 'products:history' %}" class="link">Вся история</a>
+        </div>
+        {% if recent_scans %}
+            <ul class="mini-list">
+                {% for scan in recent_scans %}
+                <li>
+                    <a href="{% url 'products:product_detail' scan.product.barcode %}">
+                        {% if scan.product.image_url %}
+                            <img src="{{ scan.product.image_url }}" alt="" loading="lazy">
+                        {% else %}
+                            <span class="mini-thumb-placeholder"><i data-lucide="package"></i></span>
+                        {% endif %}
+                        <span class="mini-info">
+                            <strong>{{ scan.product.name|default:"Без названия" }}</strong>
+                            <small>{{ scan.product.barcode }} · {{ scan.scanned_at|date:"d.m.Y H:i" }}</small>
+                        </span>
+                        <i data-lucide="chevron-right"></i>
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="empty-note">У вас пока нет сканирований. Начните со сканера или введите штрихкод выше.</p>
+        {% endif %}
+    </div>
+</section>
+{% else %}
+<section class="card cta-card">
+    <div class="cta-icon"><i data-lucide="user-plus"></i></div>
+    <div class="cta-body">
+        <h2>Создайте аккаунт FoodLens</h2>
+        <p>
+            Авторизация открывает историю сканирований, избранное, дневник питания
+            и персональные настройки анализа. Сканировать и искать продукты можно и без регистрации.
+        </p>
+        <div class="cta-actions">
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary">Зарегистрироваться</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Войти</a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<section class="features">
+    <h2 class="section-title">Возможности FoodLens</h2>
+    <div class="feature-grid">
+        <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="scan-barcode"></i></div>
+            <h3>Сканирование штрихкодов</h3>
+            <p>Камера, загрузка фотографии или ручной ввод. Поддержка EAN-13, EAN-8, UPC-A и UPC-E.</p>
+        </article>
+        <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="bar-chart-3"></i></div>
+            <h3>Анализ пищевой ценности</h3>
+            <p>Интерактивные диаграммы белков, жиров и углеводов, Nutri-Score и степень переработки NOVA.</p>
+        </article>
+        <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="shield-alert"></i></div>
+            <h3>Персональные предупреждения</h3>
+            <p>Контроль сахара, соли, калорий, аллергенов, а также вегетарианский, веганский и халяль-режимы.</p>
+        </article>
+        <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="git-compare"></i></div>
+            <h3>Сравнение продуктов</h3>
+            <p>Сравнивайте до трёх продуктов по ключевым показателям с наглядными диаграммами.</p>
+        </article>
+        <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="lightbulb"></i></div>
+            <h3>Поиск альтернатив</h3>
+            <p>Подбор продуктов той же категории с меньшим содержанием сахара, соли, калорий или лучшим Nutri-Score.</p>
+        </article>
+        <article class="feature-card">
+            <div class="feature-icon"><i data-lucide="notebook-pen"></i></div>
+            <h3>Дневник питания</h3>
+            <p>Учёт съеденного за день, расчёт потреблённых калорий и нутриентов, график за неделю.</p>
+        </article>
+    </div>
+</section>
+
+<section class="source-note">
+    <i data-lucide="database"></i>
+    <p>
+        Все сведения о продуктах берутся из открытой базы
+        <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>.
+        Данные предоставляются на условиях лицензии ODbL, содержимое — CC BY-SA.
+        FoodLens не выдумывает сведения о продуктах и не заменяет консультацию специалиста.
+    </p>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/home.js' %}"></script>
+{% endblock %}

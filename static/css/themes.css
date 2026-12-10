@@ -1,0 +1,49 @@
+/* ==========================================================================
+   FoodLens — тёмная тема.
+   Переопределяет переменные палитры при data-theme="dark".
+   ========================================================================== */
+
+html[data-theme="dark"] {
+    --bg-light: #0B1220;
+    --card: #111c2e;
+    --text: #E5EAF2;
+    --text-muted: #94A3B8;
+    --border: #1F2A3D;
+    --border-strong: #2C3B52;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.4);
+    --shadow: 0 4px 16px rgba(0,0,0,0.45);
+    --shadow-lg: 0 12px 32px rgba(0,0,0,0.55);
+    --emerald-dark: #34D399;
+}
+
+html[data-theme="dark"] body { background: var(--bg-light); }
+
+html[data-theme="dark"] .topbar {
+    background: rgba(17, 28, 46, 0.85);
+}
+
+html[data-theme="dark"] .skeleton-line,
+html[data-theme="dark"] .skeleton-block {
+    background: linear-gradient(90deg, #16233a 25%, #1d2c44 50%, #16233a 75%);
+    background-size: 200% 100%;
+}
+
+html[data-theme="dark"] .scan-frame {
+    background: linear-gradient(135deg, #0a1120, #16233a);
+}
+
+html[data-theme="dark"] .message-success { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+html[data-theme="dark"] .message-error { background: rgba(239,68,68,0.15); color: #fca5a5; }
+html[data-theme="dark"] .message-warning { background: rgba(245,158,11,0.18); color: #fcd34d; }
+
+html[data-theme="dark"] .analysis-item { background: #16233a; }
+html[data-theme="dark"] .analysis-item.warning { background: rgba(245,158,11,0.12); }
+html[data-theme="dark"] .analysis-item.check { background: rgba(59,130,246,0.12); }
+
+html[data-theme="dark"] .sugar-teaspoons { color: #fcd34d; }
+html[data-theme="dark"] .additive-item,
+html[data-theme="dark"] .tag,
+html[data-theme="dark"] .compare-chip { background: #16233a; }
+
+/* Графики Chart.js используют цвет текста из JS, но зададим фон контейнеров */
+html[data-theme="dark"] .chart-wrap { color: var(--text); }

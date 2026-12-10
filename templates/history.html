@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}История сканирований — FoodLens{% endblock %}
+{% block topbar_title %}История сканирований{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>История сканирований</h1>
+    <p class="page-sub">Все продукты, которые вы успешно находили в FoodLens.</p>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <div class="input-group">
+            <i data-lucide="search" class="input-icon"></i>
+            <input type="text" name="q" value="{{ request.GET.q|default:'' }}" placeholder="Поиск по названию" class="form-input">
+        </div>
+        <input type="date" name="date" value="{{ request.GET.date|default:'' }}" class="form-input">
+        <button class="btn btn-primary" type="submit"><i data-lucide="filter"></i> Применить</button>
+        <a href="{% url 'products:history' %}" class="btn btn-ghost">Сбросить</a>
+    </form>
+
+    {% if scans %}
+    <div class="list-toolbar">
+        <span class="muted-note">Найдено записей: {{ scans|length }}</span>
+        <button class="btn btn-danger btn-sm" id="clearHistoryBtn"><i data-lucide="trash-2"></i> Очистить историю</button>
+    </div>
+    <div class="scan-list" id="scanList">
+        {% for scan in scans %}
+        <div class="scan-item" data-id="{{ scan.id }}" data-barcode="{{ scan.product.barcode }}">
+            <a class="scan-link" href="{% url 'products:product_detail' scan.product.barcode %}">
+                {% if scan.product.image_url %}
+                    <img src="{{ scan.product.image_url }}" alt="" loading="lazy">
+                {% else %}
+                    <span class="mini-thumb-placeholder"><i data-lucide="package"></i></span>
+                {% endif %}
+                <span class="scan-info">
+                    <strong>{{ scan.product.name|default:"Без названия" }}</strong>
+                    <small>{{ scan.product.brand|default:"Бренд не указан" }}</small>
+                    <small class="scan-meta">
+                        <span><i data-lucide="hash"></i> {{ scan.product.barcode }}</span>
+                        <span><i data-lucide="clock"></i> {{ scan.scanned_at|date:"d.m.Y H:i" }}</span>
+                        <span><i data-lucide="mouse-pointer-click"></i> {{ scan.get_method_display }}</span>
+                    </small>
+                </span>
+                {% with grade=scan.product.normalized.nutriscore_grade %}
+                {% if grade %}
+                    <span class="nutriscore-pill grade-{{ grade }}">{{ grade|upper }}</span>
+                {% endif %}
+                {% endwith %}
+            </a>
+            <button class="icon-btn danger remove-scan" data-id="{{ scan.id }}" aria-label="Удалить запись">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon"><i data-lucide="history"></i></div>
+        <h2>История пуста</h2>
+        <p>Просканируйте первый продукт, и он появится здесь.</p>
+        <a href="{% url 'products:scanner' %}" class="btn btn-primary"><i data-lucide="scan-barcode"></i> К сканеру</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/history.js' %}"></script>
+{% endblock %}

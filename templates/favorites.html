@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Избранное — FoodLens{% endblock %}
+{% block topbar_title %}Избранное{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Избранные продукты</h1>
+    <p class="page-sub">Продукты, которые вы сохранили для быстрого доступа.</p>
+</div>
+
+{% if favorites %}
+<div class="product-grid" id="favoritesGrid">
+    {% for fav in favorites %}
+    <article class="product-card" data-barcode="{{ fav.product.barcode }}">
+        <a href="{% url 'products:product_detail' fav.product.barcode %}" class="product-card-media">
+            {% if fav.product.image_url %}
+                <img src="{{ fav.product.image_url }}" alt="" loading="lazy">
+            {% else %}
+                <span class="image-placeholder"><i data-lucide="package"></i></span>
+            {% endif %}
+            {% with grade=fav.product.normalized.nutriscore_grade %}
+            {% if grade %}<span class="nutriscore-pill grade-{{ grade }}">{{ grade|upper }}</span>{% endif %}
+            {% endwith %}
+        </a>
+        <div class="product-card-body">
+            <h3><a href="{% url 'products:product_detail' fav.product.barcode %}">{{ fav.product.name|default:"Без названия" }}</a></h3>
+            <p class="muted-note">{{ fav.product.brand|default:"Бренд не указан" }}</p>
+            <p class="muted-note small"><i data-lucide="hash"></i> {{ fav.product.barcode }}</p>
+            <div class="product-card-actions">
+                <button class="btn btn-ghost btn-sm add-to-compare" data-barcode="{{ fav.product.barcode }}">
+                    <i data-lucide="git-compare"></i> Сравнить
+                </button>
+                <button class="btn btn-ghost btn-sm remove-favorite" data-barcode="{{ fav.product.barcode }}">
+                    <i data-lucide="heart-off"></i> Убрать
+                </button>
+            </div>
+        </div>
+    </article>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">
+    <div class="empty-icon"><i data-lucide="heart"></i></div>
+    <h2>В избранном пока пусто</h2>
+    <p>Откройте карточку продукта и нажмите «Добавить в избранное».</p>
+    <a href="{% url 'products:scanner' %}" class="btn btn-primary"><i data-lucide="scan-barcode"></i> Найти продукт</a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/favorites.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Сканер — FoodLens{% endblock %}
+{% block topbar_title %}Сканер штрихкодов{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Сканирование продукта</h1>
+    <p class="page-sub">Выберите удобный способ получения штрихкода: камера, фотография или ручной ввод.</p>
+</div>
+
+<div class="scanner-tabs">
+    <button class="tab-btn active" data-tab="camera"><i data-lucide="camera"></i> Камера</button>
+    <button class="tab-btn" data-tab="photo"><i data-lucide="image-up"></i> Фотография</button>
+    <button class="tab-btn" data-tab="manual"><i data-lucide="keyboard"></i> Ручной ввод</button>
+</div>
+
+<div class="card scanner-card">
+    <!-- Камера -->
+    <div class="tab-panel active" data-panel="camera">
+        <div class="camera-toolbar">
+            <select id="cameraSelect" class="form-input camera-select" aria-label="Выбор камеры"></select>
+            <button class="btn btn-primary" id="startCamera"><i data-lucide="play"></i> Запустить камеру</button>
+            <button class="btn btn-ghost" id="stopCamera" disabled><i data-lucide="square"></i> Остановить</button>
+        </div>
+        <div class="camera-viewport" id="cameraViewport">
+            <div id="reader"></div>
+            <div class="scan-overlay" id="scanOverlay" hidden>
+                <div class="scan-frame">
+                    <div class="scan-line"></div>
+                </div>
+            </div>
+        </div>
+        <p class="camera-status" id="cameraStatus">Камера не запущена.</p>
+        <p class="muted-note">
+            Камера работает на <strong>localhost</strong> и по <strong>HTTPS</strong>.
+            При нескольких камерах выберите нужную; на смартфоне предпочтительна задняя камера.
+        </p>
+    </div>
+
+    <!-- Фотография -->
+    <div class="tab-panel" data-panel="photo">
+        <div class="dropzone" id="photoDropzone">
+            <i data-lucide="image-up"></i>
+            <p><strong>Перетащите</strong> фотографию штрихкода или нажмите для выбора файла.</p>
+            <span class="muted-note">Поддерживаются JPG, PNG, WebP. Размер — до 5 МБ.</span>
+            <input type="file" id="photoInput" accept="image/*" hidden>
+        </div>
+        <div class="photo-preview" id="photoPreview" hidden>
+            <img id="photoPreviewImg" alt="Предпросмотр фотографии штрихкода">
+        </div>
+        <p class="camera-status" id="photoStatus"></p>
+        <p class="muted-note">Распознавание выполняется в браузере. Изображения не отправляются на сервер.</p>
+    </div>
+
+    <!-- Ручной ввод -->
+    <div class="tab-panel" data-panel="manual">
+        <form id="manualForm" class="manual-form" autocomplete="off">
+            <label for="scannerBarcode">Штрихкод продукта</label>
+            <div class="input-group">
+                <i data-lucide="hash" class="input-icon"></i>
+                <input type="text" id="scannerBarcode" inputmode="numeric" pattern="[0-9]*"
+                       placeholder="Например, 3017620422003" maxlength="20">
+                <button type="submit" class="btn btn-primary"><i data-lucide="search"></i> Найти</button>
+            </div>
+            <div class="form-hint" id="scannerHint"></div>
+        </form>
+        <div class="example-barcodes">
+            <span>Примеры корректных штрихкодов:</span>
+            <button class="chip" data-barcode="3017620422003">3017620422003</button>
+            <button class="chip" data-barcode="5449000000996">5449000000996</button>
+            <button class="chip" data-barcode="5000159484695">5000159484695</button>
+        </div>
+    </div>
+
+    <div class="scanner-loading" id="scannerLoading" hidden>
+        <div class="skeleton-line"></div>
+        <div class="skeleton-line short"></div>
+        <span>Получаем данные о продукте…</span>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/scanner.js' %}"></script>
+{% endblock %}

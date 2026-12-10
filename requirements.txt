@@ -1,0 +1,11 @@
+# FoodLens — зависимости проекта
+# Python 3.12+ (совместимо с Python 3.13 / 3.14)
+Django==5.2.20
+requests==2.34.2
+python-dotenv==1.2.4
+
+# Production: хостинг на Render
+gunicorn==23.0.0
+whitenoise==6.8.2
+dj-database-url==2.3.0
+psycopg[binary]==3.2.3

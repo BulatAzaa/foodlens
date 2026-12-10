@@ -1,0 +1,156 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru" data-theme="{{ site_theme }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FoodLens — Узнай, что ты ешь{% endblock %}</title>
+    <meta name="csrf-token" content="{{ csrf_token }}">
+    <link rel="icon" href="{% static 'images/favicon.svg' %}" type="image/svg+xml">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/themes.css' %}">
+    <link rel="stylesheet" href="{% static 'css/responsive.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body data-authenticated="{% if user.is_authenticated %}true{% else %}false{% endif %}">
+<div class="app-shell">
+    <!-- Боковая навигация (компьютер) -->
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" href="{% url 'core:index' %}">
+            <span class="brand-icon"><i data-lucide="scan-line"></i></span>
+            <span class="brand-text">
+                <strong>FoodLens</strong>
+                <small>Узнай, что ты ешь</small>
+            </span>
+        </a>
+
+        <nav class="side-nav">
+            <a href="{% url 'core:index' %}" class="nav-item {% if active == 'home' %}active{% endif %}">
+                <i data-lucide="home"></i><span>Главная</span>
+            </a>
+            <a href="{% url 'products:scanner' %}" class="nav-item {% if active == 'scanner' %}active{% endif %}">
+                <i data-lucide="scan-barcode"></i><span>Сканер</span>
+            </a>
+            <a href="{% url 'products:comparison' %}" class="nav-item {% if active == 'comparison' %}active{% endif %}">
+                <i data-lucide="git-compare"></i><span>Сравнение</span>
+            </a>
+            <a href="{% url 'diary:diary' %}" class="nav-item {% if active == 'diary' %}active{% endif %}">
+                <i data-lucide="notebook-pen"></i><span>Дневник</span>
+            </a>
+            <a href="{% url 'products:history' %}" class="nav-item {% if active == 'history' %}active{% endif %}">
+                <i data-lucide="history"></i><span>История</span>
+            </a>
+            <a href="{% url 'products:favorites' %}" class="nav-item {% if active == 'favorites' %}active{% endif %}">
+                <i data-lucide="heart"></i><span>Избранное</span>
+            </a>
+            <a href="{% url 'accounts:settings' %}" class="nav-item {% if active == 'settings' %}active{% endif %}">
+                <i data-lucide="settings"></i><span>Настройки</span>
+            </a>
+            <a href="{% url 'accounts:profile' %}" class="nav-item {% if active == 'profile' %}active{% endif %}">
+                <i data-lucide="user-round"></i><span>Профиль</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" class="off-credit">
+                <i data-lucide="database"></i>
+                <span>Данные: Open Food Facts</span>
+            </a>
+        </div>
+    </aside>
+
+    <div class="main-area">
+        <!-- Верхняя панель -->
+        <header class="topbar">
+            <button class="icon-btn menu-toggle" id="menuToggle" aria-label="Меню">
+                <i data-lucide="menu"></i>
+            </button>
+            <div class="topbar-title">{% block topbar_title %}FoodLens{% endblock %}</div>
+            <div class="topbar-actions">
+                <button class="icon-btn" id="themeToggle" aria-label="Переключить тему" title="Светлая / тёмная тема">
+                    <i data-lucide="sun-moon"></i>
+                </button>
+                {% if user.is_authenticated %}
+                    <div class="user-menu">
+                        <button class="user-chip" id="userChip">
+                            <span class="user-avatar">{{ user.username|first|upper }}</span>
+                            <span class="user-name">{{ user.username }}</span>
+                            <i data-lucide="chevron-down"></i>
+                        </button>
+                        <div class="dropdown" id="userDropdown">
+                            <a href="{% url 'accounts:profile' %}"><i data-lucide="user-round"></i> Личный кабинет</a>
+                            <a href="{% url 'accounts:settings' %}"><i data-lucide="settings"></i> Настройки</a>
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit"><i data-lucide="log-out"></i> Выйти</button>
+                            </form>
+                        </div>
+                    </div>
+                {% else %}
+                    <a href="{% url 'accounts:login' %}" class="btn btn-ghost btn-sm">Войти</a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Регистрация</a>
+                {% endif %}
+            </div>
+        </header>
+
+        <!-- Уведомления -->
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+                <div class="message message-{{ message.tags }}">
+                    <i data-lucide="info"></i>
+                    <span>{{ message }}</span>
+                    <button class="message-close" aria-label="Закрыть">&times;</button>
+                </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <main class="content">
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div>
+                <strong>FoodLens</strong> — учебный проект по промпт-инженерии.
+                Источник данных: <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>.
+            </div>
+            <div class="footer-licenses">
+                База данных — <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a>,
+                содержимое — <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>,
+                изображения — <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA</a>.
+            </div>
+        </footer>
+    </div>
+</div>
+
+<!-- Нижняя навигация (смартфон) -->
+<nav class="bottom-nav">
+    <a href="{% url 'core:index' %}" class="{% if active == 'home' %}active{% endif %}"><i data-lucide="home"></i><span>Главная</span></a>
+    <a href="{% url 'products:scanner' %}" class="{% if active == 'scanner' %}active{% endif %}"><i data-lucide="scan-barcode"></i><span>Сканер</span></a>
+    <a href="{% url 'diary:diary' %}" class="{% if active == 'diary' %}active{% endif %}"><i data-lucide="notebook-pen"></i><span>Дневник</span></a>
+    <a href="{% url 'products:comparison' %}" class="{% if active == 'comparison' %}active{% endif %}"><i data-lucide="git-compare"></i><span>Сравнить</span></a>
+    <button type="button" id="moreToggle"><i data-lucide="ellipsis"></i><span>Ещё</span></button>
+</nav>
+
+<!-- Дополнительное меню на смартфоне -->
+<div class="sheet-overlay" id="moreSheet">
+    <div class="sheet">
+        <div class="sheet-handle"></div>
+        <a href="{% url 'products:history' %}"><i data-lucide="history"></i> История</a>
+        <a href="{% url 'products:favorites' %}"><i data-lucide="heart"></i> Избранное</a>
+        <a href="{% url 'accounts:settings' %}"><i data-lucide="settings"></i> Настройки</a>
+        <a href="{% url 'accounts:profile' %}"><i data-lucide="user-round"></i> Личный кабинет</a>
+        {% if not user.is_authenticated %}
+        <a href="{% url 'accounts:login' %}"><i data-lucide="log-in"></i> Войти</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="{% static 'js/app.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

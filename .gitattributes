@@ -1,0 +1,17 @@
+# Нормализация переводов строк
+* text=auto eol=lf
+
+# Shell-скрипты обязательно с LF (иначе bash на Linux/Render сломается)
+*.sh text eol=lf
+
+# Windows-скрипты с CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Бинарные файлы
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.sqlite3 binary

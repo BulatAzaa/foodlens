@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Настройки — FoodLens{% endblock %}
+{% block topbar_title %}Персональные настройки{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Настройки анализа</h1>
+    <p class="page-sub">Настройте режимы анализа и допустимые пороги — они применяются к карточкам продуктов.</p>
+</div>
+
+<form method="post" class="settings-form">
+    {% csrf_token %}
+
+    <section class="card">
+        <div class="card-head"><h2><i data-lucide="shield-check"></i> Контроль пищевой ценности</h2></div>
+        <div class="settings-row">
+            <label class="switch">
+                {{ form.sugar_control }}
+                <span>Контроль сахара</span>
+            </label>
+            <div class="inline-field">
+                <label for="{{ form.max_sugar.id_for_label }}">Максимум сахара, г на 100 г/мл</label>
+                {{ form.max_sugar }}
+            </div>
+        </div>
+        <div class="settings-row">
+            <label class="switch">
+                {{ form.salt_control }}
+                <span>Контроль соли</span>
+            </label>
+            <div class="inline-field">
+                <label for="{{ form.max_salt.id_for_label }}">Максимум соли, г на 100 г/мл</label>
+                {{ form.max_salt }}
+            </div>
+        </div>
+        <div class="settings-row">
+            <label class="switch">
+                {{ form.calories_control }}
+                <span>Контроль калорийности</span>
+            </label>
+            <div class="inline-field">
+                <label for="{{ form.max_calories.id_for_label }}">Максимум калорий, ккал на 100 г/мл</label>
+                {{ form.max_calories }}
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2><i data-lucide="leaf"></i> Режимы анализа состава</h2></div>
+        <div class="settings-toggles">
+            <label class="switch">{{ form.vegetarian }}<span>Вегетарианский режим</span></label>
+            <label class="switch">{{ form.vegan }}<span>Веганский режим</span></label>
+            <label class="switch">{{ form.halal }}<span>Халяль-режим</span></label>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2><i data-lucide="alert-triangle"></i> Отслеживаемые аллергены</h2></div>
+        <p class="muted-note">Отметьте аллергены, о которых FoodLens должен вас предупреждать.</p>
+        <div class="allergen-grid">
+            {% for checkbox in form.tracked_allergens %}
+            <label class="allergen-item">{{ checkbox.tag }}<span>{{ checkbox.choice_label }}</span></label>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="card-head"><h2><i data-lucide="target"></i> Цель и оформление</h2></div>
+        <div class="settings-row">
+            <div class="inline-field">
+                <label for="{{ form.daily_calorie_goal.id_for_label }}">Суточная цель калорийности, ккал</label>
+                {{ form.daily_calorie_goal }}
+            </div>
+            <div class="inline-field">
+                <label for="{{ form.theme.id_for_label }}">Тема интерфейса</label>
+                {{ form.theme }}
+            </div>
+        </div>
+    </section>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-lg"><i data-lucide="save"></i> Сохранить настройки</button>
+    </div>
+</form>
+{% endblock %}

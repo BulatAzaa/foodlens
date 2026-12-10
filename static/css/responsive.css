@@ -1,0 +1,102 @@
+/* ==========================================================================
+   FoodLens — адаптивная вёрстка.
+   Поддержка экранов от 320px, боковая панель на компьютере,
+   нижняя навигация и компактное меню на смартфоне.
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-visual { display: none; }
+    .feature-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 900px) {
+    :root { --sidebar-w: 280px; }
+
+    .sidebar {
+        transform: translateX(-100%);
+        box-shadow: var(--shadow-lg);
+    }
+    .sidebar.open { transform: translateX(0); }
+
+    .main-area { margin-left: 0; }
+
+    .menu-toggle { display: grid; }
+
+    .content { padding: 1.25rem; }
+
+    .product-layout { grid-template-columns: 1fr; }
+    .product-image-wrap { max-width: 320px; margin: 0 auto; }
+
+    .grid-2 { grid-template-columns: 1fr; }
+
+    .profile-stats { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+    .content { padding: 1rem 1rem 5rem; }
+    .topbar { padding: 0 1rem; }
+    .topbar-title { font-size: 0.95rem; }
+
+    .hero-text h1 { font-size: 2rem; }
+    .hero-actions { flex-direction: column; align-items: stretch; }
+    .hero-actions .btn { width: 100%; }
+    .manual-search .input-group { flex-wrap: wrap; }
+    .manual-search .input-group .btn { width: 100%; }
+    .manual-search .input-group input { padding-left: 2.6rem; }
+
+    .feature-grid { grid-template-columns: 1fr; }
+
+    .user-name { display: none; }
+    .topbar-actions .btn { padding: 0.4rem 0.6rem; }
+
+    /* Нижняя навигация */
+    .bottom-nav {
+        display: flex;
+        position: fixed; left: 0; right: 0; bottom: 0;
+        background: var(--card);
+        border-top: 1px solid var(--border);
+        z-index: 60;
+        padding: 0.35rem 0.25rem;
+        justify-content: space-around;
+    }
+    .bottom-nav a, .bottom-nav button {
+        display: flex; flex-direction: column; align-items: center; gap: 2px;
+        border: none; background: none; cursor: pointer;
+        color: var(--text-muted); font: inherit; font-size: 0.68rem;
+        padding: 0.35rem 0.5rem; border-radius: 10px; flex: 1;
+        text-decoration: none;
+    }
+    .bottom-nav a svg, .bottom-nav button svg { width: 22px; height: 22px; }
+    .bottom-nav a.active, .bottom-nav button.active { color: var(--emerald-dark); }
+    .bottom-nav a:hover { text-decoration: none; }
+
+    /* Меню «Ещё» */
+    .sheet-overlay.open { display: flex; position: fixed; inset: 0; background: rgba(11,18,32,0.5); z-index: 90; align-items: flex-end; }
+    .sheet {
+        background: var(--card); width: 100%; border-radius: 20px 20px 0 0;
+        padding: 1rem 1rem 1.5rem; display: flex; flex-direction: column; gap: 0.25rem;
+        animation: sheetUp 0.25s ease;
+    }
+    .sheet-handle { width: 44px; height: 5px; background: var(--border-strong); border-radius: 999px; margin: 0 auto 0.75rem; }
+    .sheet a { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 0.75rem; border-radius: var(--radius-sm); color: var(--text); font-weight: 500; }
+    .sheet a:hover { background: var(--bg-light); text-decoration: none; }
+    .sheet svg { width: 20px; height: 20px; color: var(--text-muted); }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: none; } }
+
+    .site-footer { padding-bottom: 5rem; }
+
+    .compare-table { min-width: 420px; }
+    .diary-entry { flex-wrap: wrap; }
+    .diary-entry-actions { width: 100%; justify-content: flex-end; }
+
+    .toast-container { left: 1rem; right: 1rem; bottom: 5rem; max-width: none; }
+}
+
+@media (max-width: 380px) {
+    :root { font-size: 15px; }
+    .content { padding: 0.85rem 0.75rem 5rem; }
+    .hero-text h1 { font-size: 1.7rem; }
+    .totals-grid { grid-template-columns: repeat(2, 1fr); }
+    .allergen-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Дневник питания — FoodLens{% endblock %}
+{% block topbar_title %}Дневник питания{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <h1>Дневник питания</h1>
+    <p class="page-sub">Учёт съеденных продуктов и потреблённых нутриентов за день.</p>
+</div>
+
+<div class="card">
+    <form method="get" class="filter-bar">
+        <label for="diaryDateFilter" class="muted-note">Дата:</label>
+        <input type="date" id="diaryDateFilter" name="date" value="{{ selected_date|date:'Y-m-d' }}" class="form-input">
+        <button class="btn btn-primary" type="submit"><i data-lucide="calendar"></i> Показать</button>
+        <a href="{% url 'diary:diary' %}" class="btn btn-ghost">Сегодня</a>
+    </form>
+</div>
+
+<section class="grid-2">
+    <div class="card">
+        <div class="card-head"><h2><i data-lucide="flame"></i> Итого за {{ selected_date|date:"d.m.Y" }}</h2></div>
+        <div class="totals-grid">
+            <div class="total-item">
+                <span class="total-value">{{ totals.calories|floatformat:0 }}{% if not totals.complete.calories %}<sup>*</sup>{% endif %}</span>
+                <span class="total-label">ккал</span>
+            </div>
+            <div class="total-item">
+                <span class="total-value">{{ totals.proteins|floatformat:1 }}{% if not totals.complete.proteins %}<sup>*</sup>{% endif %}</span>
+                <span class="total-label">белки, г</span>
+            </div>
+            <div class="total-item">
+                <span class="total-value">{{ totals.fat|floatformat:1 }}{% if not totals.complete.fat %}<sup>*</sup>{% endif %}</span>
+                <span class="total-label">жиры, г</span>
+            </div>
+            <div class="total-item">
+                <span class="total-value">{{ totals.carbohydrates|floatformat:1 }}{% if not totals.complete.carbohydrates %}<sup>*</sup>{% endif %}</span>
+                <span class="total-label">углеводы, г</span>
+            </div>
+            <div class="total-item">
+                <span class="total-value">{{ totals.sugars|floatformat:1 }}{% if not totals.complete.sugars %}<sup>*</sup>{% endif %}</span>
+                <span class="total-label">сахар, г</span>
+            </div>
+        </div>
+        {% if prefs.daily_calorie_goal %}
+        <div class="goal-progress">
+            <div class="progress">
+                <div class="progress-bar" style="width: {% widthratio totals.calories prefs.daily_calorie_goal 100 %}%"></div>
+            </div>
+            <div class="progress-caption">Цель: {{ prefs.daily_calorie_goal|floatformat:0 }} ккал</div>
+        </div>
+        {% else %}
+        <p class="muted-note">Суточная цель калорийности не задана. Укажите её в
+            <a href="{% url 'accounts:settings' %}">настройках</a>.</p>
+        {% endif %}
+        {% if not totals.complete.calories or not totals.complete.proteins %}
+        <p class="muted-note">* Итог неполный: у части записей отсутствуют отдельные показатели.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-head"><h2><i data-lucide="line-chart"></i> Калорийность за 7 дней</h2></div>
+        <div class="chart-wrap"><canvas id="weeklyChart" height="240"
+            data-labels='{{ weekly.labels|safe }}'
+            data-values='{{ weekly.values|safe }}'></canvas></div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="card-head">
+        <h2><i data-lucide="utensils"></i> Приёмы пищи</h2>
+        <a href="{% url 'products:scanner' %}" class="btn btn-primary btn-sm"><i data-lucide="plus"></i> Добавить продукт</a>
+    </div>
+
+    {% if entries %}
+        <div class="meal-groups" id="mealGroups">
+            {% for meal in meal_groups %}
+            <div class="meal-group">
+                <h3 class="meal-title">{{ meal.label }}</h3>
+                <div class="diary-entries">
+                    {% for entry in meal.entries %}
+                    <div class="diary-entry" data-id="{{ entry.id }}">
+                        {% if entry.product.image_url %}
+                            <img src="{{ entry.product.image_url }}" alt="" loading="lazy">
+                        {% else %}
+                            <span class="mini-thumb-placeholder"><i data-lucide="package"></i></span>
+                        {% endif %}
+                        <div class="diary-entry-info">
+                            <strong>{{ entry.product.name|default:"Без названия" }}</strong>
+                            <small>{{ entry.amount|floatformat:0 }} {{ entry.get_unit_display }} ·
+                                {{ entry.calories|floatformat:0|default:"—" }} ккал</small>
+                            <small class="nutrient-mini">
+                                Б: {{ entry.proteins|floatformat:1|default:"—" }} ·
+                                Ж: {{ entry.fat|floatformat:1|default:"—" }} ·
+                                У: {{ entry.carbohydrates|floatformat:1|default:"—" }} ·
+                                Сахар: {{ entry.sugars|floatformat:1|default:"—" }}
+                            </small>
+                        </div>
+                        <div class="diary-entry-actions">
+                            <input type="number" class="form-input amount-input" value="{{ entry.amount }}" step="0.1" min="0.1"
+                                   data-id="{{ entry.id }}" aria-label="Изменить количество">
+                            <button class="icon-btn update-entry" data-id="{{ entry.id }}" title="Сохранить"><i data-lucide="check"></i></button>
+                            <button class="icon-btn danger remove-entry" data-id="{{ entry.id }}" title="Удалить"><i data-lucide="trash-2"></i></button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i data-lucide="utensils"></i></div>
+            <h2>За этот день записей нет</h2>
+            <p>Найдите продукт и добавьте его в дневник питания.</p>
+            <a href="{% url 'products:scanner' %}" class="btn btn-primary"><i data-lucide="scan-barcode"></i> Найти продукт</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+<script src="{% static 'js/charts.js' %}"></script>
+<script src="{% static 'js/diary.js' %}"></script>
+{% endblock %}
